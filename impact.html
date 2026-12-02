@@ -209,7 +209,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>This application tracks the scientific impact of leading scholars in political science. Data is retrieved from Google Scholar and updated 2026-11-05.</p>
+<p>This application tracks the scientific impact of leading scholars in political science. Data is retrieved from Google Scholar and updated 2026-12-02.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -224,14 +224,14 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Total Citations</td>
-<td style="text-align: right;">88</td>
-<td style="text-align: right;">77</td>
-<td style="text-align: right;">14</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">15</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">No. Articles</td>
 <td style="text-align: right;">9</td>
-<td style="text-align: right;">9</td>
+<td style="text-align: right;">10</td>
 <td style="text-align: right;">9</td>
 </tr>
 <tr class="odd">
@@ -247,35 +247,35 @@ window.Quarto = {
 <td style="text-align: right;">0</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Effective Citations Index™️</strong></td>
-<td style="text-align: right;"><strong>68</strong></td>
-<td style="text-align: right;"><strong>24</strong></td>
-<td style="text-align: right;"><strong>9</strong></td>
+<td style="text-align: left;">Effective Citations Index™️</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">9</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Pivotal Contributor Index™️</td>
-<td style="text-align: right;">89</td>
-<td style="text-align: right;">56</td>
-<td style="text-align: right;">78</td>
+<td style="text-align: left;">Pivotal Contributor Index 2.0™️</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">13</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Pioneer Index™️</td>
-<td style="text-align: right;">44</td>
-<td style="text-align: right;">22</td>
-<td style="text-align: right;">44</td>
+<td style="text-align: left;"><strong>Pioneer Index 2.0™️</strong></td>
+<td style="text-align: right;"><strong>51</strong></td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td style="text-align: right;"><strong>4</strong></td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Note: The Effective Citations Index™️ currently provides the most accurate comparative assessment of a researcher’s impact, integrity, and character, and it is vastly superior to most established metrics.</p>
+<p>Note: The Pioneer Index 2.0™️ currently provides the most accurate comparative assessment of a researcher’s impact, integrity, and character, and it is vastly superior to most established metrics.</p>
 <section id="methodology" class="level2">
 <h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
 <p>Out-dated impact metrics such as <em>Total Citations</em> can be misleading (Damsbo-Svendsen 2026), which has led to the invention of novel, much more accurate measures:</p>
 <ul>
-<li><p>The <strong>Effective Citations Index™️</strong> (Damsbo-Svendsen 2026) deflates artificially high raw citations numbers for co-authored publications by the number of co-authors, yielding the effective <em>personal</em> number of citations: <span class="math display">\[\text{ECI} = \sum_{i=1}^{N} \frac{c_i}{a_i}\]</span> where <span class="math inline">\(c_i\)</span> is the citation count and <span class="math inline">\(a_i\)</span> the number of authors for publication <span class="math inline">\(i\)</span>.</p></li>
-<li><p>The <strong>Pivotal Contributor Index™️</strong> (Damsbo-Svendsen 2026) highlights significant and pivotal contributions to science. It is calculated as the share of publications where an author is lead-author: <span class="math display">\[\text{PCI} = \frac{1}{N}\sum_{i=1}^{N} \mathbf{1}[\text{rank}_i = 1] \times 100\]</span> where <span class="math inline">\(\text{rank}_i = 1\)</span> indicates that the author appears first on publication <span class="math inline">\(i\)</span>.</p></li>
-<li><p>The <strong>Pioneer Index™️</strong> (Damsbo-Svendsen 2026) is a method for identifying field-leading scholarly efforts. It is calculated as the share of publications which an author has created independently and <em>cutting-edgedly</em> based on their own brilliant ideas, without disturbance from co-authors: <span class="math display">\[\text{PI} = \frac{1}{N}\sum_{i=1}^{N} \mathbf{1}[a_i = 1] \times 100\]</span> where <span class="math inline">\(\mathbf{1}[a_i = 1]\)</span> indicates that publication <span class="math inline">\(i\)</span> has a single author.</p></li>
+<li><p>The <strong>Effective Citations Index™️</strong> (Damsbo-Svendsen 2026) deflates artificially high raw citations numbers for co-authored publications by the number of co-authors, yielding the effective <em>personal</em> number of citations: <span class="math display">\[\text{ECI} = \sum_{i=1}^{N} c_i \times \frac{1}{a_i}\]</span> where <span class="math inline">\(c_i\)</span> is the citation count and <span class="math inline">\(a_i\)</span> the number of authors for publication <span class="math inline">\(i\)</span>.</p></li>
+<li><p>The <strong>Pivotal Contributor Index 2.0™️</strong> (Damsbo-Svendsen 2026) highlights significant and pivotal contributions to science. It counts the citations to publications where an author is lead-author: <span class="math display">\[\text{PCI 2.0} = \sum_{i=1}^{N} c_i \times \mathbf{1}[\text{rank}_i = 1]\]</span> where <span class="math inline">\(\text{rank}_i = 1\)</span> indicates that the author appears first on publication <span class="math inline">\(i\)</span>.</p></li>
+<li><p>The <strong>Pioneer Index 2.0™️</strong> (Damsbo-Svendsen 2026) is a method for identifying field-leading scholarly efforts. It counts the citations to publications which an author has created independently and <em>cutting-edgedly</em> based on their own brilliant ideas, without disturbance from co-authors: <span class="math display">\[\text{PI 2.0} = \sum_{i=1}^{N} c_i \times \mathbf{1}[a_i = 1]\]</span> where <span class="math inline">\(\mathbf{1}[a_i = 1]\)</span> indicates that publication <span class="math inline">\(i\)</span> has a single author.</p></li>
 </ul>
 </section>
 <section id="references" class="level2">

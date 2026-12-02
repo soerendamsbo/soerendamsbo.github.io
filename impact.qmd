@@ -95,7 +95,15 @@ get_impact_stats <- function(gs_id, author_name_pattern) {
     single_author = pubs |>
       summarise(single_share = 100 * sum(n_authors == 1) / n()) |>
       mutate(single_share = replace_na(single_share, 0)) |>
-      pull(single_share)
+      pull(single_share),
+    # 2.0: citations weighted by first and by sole authorship, superseding the shares
+    # above in the table (the shares stay in the CSV)
+    first_author_cites = pubs |>
+      summarise(first_cites = sum(cites * (author_no == 1))) |>
+      pull(first_cites),
+    single_author_cites = pubs |>
+      summarise(single_cites = sum(cites * (n_authors == 1))) |>
+      pull(single_cites)
   )
 }
 
@@ -124,12 +132,15 @@ ready_stats <- bind_rows(
             "i10_index" ~"i10-index",
             "effective_cites" ~ "Effective Citations Index™️",
             "first_author" ~ "Pivotal Contributor Index™️",
-            "single_author"~"Pioneer Index™️"), .after = stat)
+            "single_author"~"Pioneer Index™️",
+            "first_author_cites" ~ "Pivotal Contributor Index 2.0™️",
+            "single_author_cites" ~ "Pioneer Index 2.0™️"), .after = stat)
 
 write_csv(ready_stats, here::here("Data", paste0("impact-tracker_", lubridate::today(), ".csv")))
 
-# Only the invented indices compete for the footnote; the classic metrics never win
-invented_stats <- c("effective_cites", "first_author", "single_author")
+# Only the invented indices shown in the table compete for the footnote; the classic
+# metrics never win
+invented_stats <- c("effective_cites", "first_author_cites", "single_author_cites")
 
 stats_ratio <- ready_stats |> 
   filter(stat %in% invented_stats) |> 
@@ -142,8 +153,10 @@ stats_ratio <- ready_stats |>
   stats_ratio_max <- stats_ratio |> 
     slice_max(ratio, n = 1, with_ties = FALSE, na_rm = TRUE)
 
+# The superseded 1.0 shares are left out of the table
 table_data <- ready_stats |>
-  mutate(stat = factor(stat, levels = c("total_cites", "n_articles", "h_index", "i10_index", "effective_cites", "first_author", "single_author"))) |>
+  filter(!stat %in% c("first_author", "single_author")) |>
+  mutate(stat = factor(stat, levels = c("total_cites", "n_articles", "h_index", "i10_index", "effective_cites", "first_author_cites", "single_author_cites"))) |>
   arrange(stat) |>
   select(-stat)
 
@@ -169,15 +182,15 @@ Note: The `r stats_ratio_max$stat_lab` currently provides the most accurate comp
 Out-dated impact metrics such as *Total Citations* can be misleading (Damsbo-Svendsen `r lubridate::year(lubridate::today())`), which has led to the invention of novel, much more accurate measures:
 
 - The **Effective Citations Index™️** (Damsbo-Svendsen `r lubridate::year(lubridate::today())`) deflates artificially high raw citations numbers for co-authored publications by the number of co-authors, yielding the effective *personal* number of citations:
-$$\text{ECI} = \sum_{i=1}^{N} \frac{c_i}{a_i}$$
+$$\text{ECI} = \sum_{i=1}^{N} c_i \times \frac{1}{a_i}$$
   where $c_i$ is the citation count and $a_i$ the number of authors for publication $i$.
 
-- The **Pivotal Contributor Index™️** (Damsbo-Svendsen `r lubridate::year(lubridate::today())`) highlights significant and pivotal contributions to science. It is calculated as the share of publications where an author is lead-author:
-$$\text{PCI} = \frac{1}{N}\sum_{i=1}^{N} \mathbf{1}[\text{rank}_i = 1] \times 100$$
+- The **Pivotal Contributor Index 2.0™️** (Damsbo-Svendsen `r lubridate::year(lubridate::today())`) highlights significant and pivotal contributions to science. It counts the citations to publications where an author is lead-author:
+$$\text{PCI 2.0} = \sum_{i=1}^{N} c_i \times \mathbf{1}[\text{rank}_i = 1]$$
   where $\text{rank}_i = 1$ indicates that the author appears first on publication $i$.
 
-- The **Pioneer Index™️** (Damsbo-Svendsen `r lubridate::year(lubridate::today())`) is a method for identifying field-leading scholarly efforts. It is calculated as the share of publications which an author has created independently and *cutting-edgedly* based on their own brilliant ideas, without disturbance from co-authors:
-$$\text{PI} = \frac{1}{N}\sum_{i=1}^{N} \mathbf{1}[a_i = 1] \times 100$$
+- The **Pioneer Index 2.0™️** (Damsbo-Svendsen `r lubridate::year(lubridate::today())`) is a method for identifying field-leading scholarly efforts. It counts the citations to publications which an author has created independently and *cutting-edgedly* based on their own brilliant ideas, without disturbance from co-authors:
+$$\text{PI 2.0} = \sum_{i=1}^{N} c_i \times \mathbf{1}[a_i = 1]$$
   where $\mathbf{1}[a_i = 1]$ indicates that publication $i$ has a single author.
 
 ## References
