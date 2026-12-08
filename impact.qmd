@@ -175,7 +175,106 @@ table_data |>
 
 ```
 
-Note: The `r stats_ratio_max$stat_lab` currently provides the most accurate comparative assessment of a researcher's impact, integrity, and character, and it is vastly superior to most established metrics.
+Note: The `r stats_ratio_max$stat_lab` currently provides the most accurate comparative assessment of a researcher's impact, integrity, and character, and it is vastly superior to most established metrics. The Pivotal Contributor and Pioneer Indices were upgraded to 2.0 on 2 December 2026 (Damsbo-Svendsen forthcoming). Values before and after the upgrade are directly comparable when the gap between authors is sufficiently large.
+
+## Longitudinal Impact View
+
+```{r}
+#| label: history
+#| include: false
+
+# Every snapshot so far, today's included, as date, stat, person, val. The first two
+# predate stat_lab and Dausgaard, and spell out Kjøller's middle name
+history <- list.files(here::here("Data"), pattern = "^impact-tracker_\\d{4}-\\d{2}-\\d{2}\\.csv$", full.names = TRUE) |>
+  lapply(\(f) read_csv(f, show_col_types = FALSE) |>
+    select(-any_of("stat_lab")) |>
+    pivot_longer(-stat, names_to = "person", values_to = "val") |>
+    mutate(date = as.Date(str_extract(basename(f), "\\d{4}-\\d{2}-\\d{2}")))) |>
+  bind_rows() |>
+  mutate(person = case_match(person, "Frederik Klaaborg Kjøller" ~ "Frederik K. Kjøller", .default = person)) |>
+  left_join(select(ready_stats, stat, stat_lab), by = "stat")
+
+ojs_define(
+  history = filter(history, stat %in% c("total_cites", invented_stats, "first_author", "single_author")),
+  # The panel to recommend: the table's bold row
+  recommended = ready_stats$stat[ready_stats$stat_lab == stats_ratio_max$stat_lab]
+)
+```
+
+```{ojs}
+//| output: false
+
+me = "Søren Damsbo-Svendsen"
+rows = transpose(history).map((d) => ({...d, date: new Date(d.date)}))
+xDomain = d3.extent(rows, (d) => d.date)
+grey = "#93a1a1"
+gold = "#b58900"
+fmtDate = d3.utcFormat("%-d %b %Y")
+fmt = (v) => Number.isInteger(v) ? v : v.toFixed(1)
+firstName = (p) => p.split(" ")[0]
+// Two panels a row where there's room, one on a phone
+columns = width >= 640 ? 2 : 1
+
+// One panel per metric. The indices revised to 2.0 switch definition mid-series
+panels = [
+  {title: "Total Citations", stats: ["total_cites"]},
+  {title: "Effective Citations Index™", stats: ["effective_cites"]},
+  {title: "Pivotal Contributor Index™", stats: ["first_author", "first_author_cites"], note: ["1.0: % of papers first-authored", "2.0: citations × first-authorship"]},
+  {title: "Pioneer Index™", stats: ["single_author", "single_author_cites"], note: ["1.0: % of papers single-authored", "2.0: citations × sole authorship"]}
+]
+
+chart = ({stats: [v1, v2]}, w) => {
+  const height = 176, marginTop = 20, marginBottom = 34
+  // 1.0 until 2.0 arrives, then 2.0
+  const switchDate = v2 && d3.min(rows, (d) => d.stat === v2 ? d.date : undefined)
+  const data = rows.filter((d) => (d.stat === v1 && !(d.date >= switchDate)) || d.stat === v2)
+  const byPerson = d3.groups(data, (d) => d.person)
+  const jumps = v2 ? byPerson.map(([person, pts]) => {
+    const a = pts.filter((d) => d.stat === v1).at(-1), b = pts.find((d) => d.stat === v2)
+    return {person, x1: a.date, y1: a.val, x2: b.date, y2: b.val}
+  }) : []
+  const yMax = d3.max(data, (d) => d.val) * 1.1
+  // End labels, nudged apart from the bottom up when values are close
+  const gap = yMax * 13 / (height - marginTop - marginBottom)
+  let prev = -Infinity
+  const ends = byPerson.map(([, pts]) => pts.at(-1)).sort((a, b) => a.val - b.val)
+    .map((d) => { const ly = Math.max(d.val, prev + gap); prev = ly; return {...d, ly} })
+  const label = (d) => `${firstName(d.person)} ${fmt(d.val)}`
+  const mine = (d) => d.person === me, theirs = (d) => d.person !== me
+  return Plot.plot({
+    width: w, height, marginTop, marginBottom, marginLeft: 32, marginRight: 84,
+    style: {fontFamily: "inherit", fontSize: "12px", background: "transparent", overflow: "visible"},
+    x: {type: "utc", domain: xDomain, ticks: 4, label: null},
+    y: {domain: [0, yMax], ticks: 4, label: null, grid: true},
+    marks: [
+      v2 ? Plot.ruleX([switchDate], {stroke: grey, strokeDasharray: "2 3"}) : null,
+      v2 ? Plot.text(["2.0"], {x: switchDate, frameAnchor: "top", dy: -10, fontWeight: 600}) : null,
+      Plot.line(data.filter(theirs), {x: "date", y: "val", z: (d) => d.person + d.stat, stroke: grey, strokeWidth: 1.5}),
+      Plot.line(data.filter(mine), {x: "date", y: "val", z: "stat", stroke: "currentColor", strokeWidth: 3}),
+      Plot.link(jumps.filter(theirs), {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: grey, strokeWidth: 1.5, strokeDasharray: "2 3"}),
+      Plot.link(jumps.filter(mine), {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: "currentColor", strokeWidth: 2, strokeDasharray: "2 3"}),
+      Plot.text(ends.filter(theirs), {x: "date", y: "ly", text: label, textAnchor: "start", dx: 6}),
+      Plot.text(ends.filter(mine), {x: "date", y: "ly", text: label, textAnchor: "start", dx: 6, fontWeight: 600}),
+      Plot.tip(data, Plot.pointer({x: "date", y: "val", title: (d) => `${d.person}\n${fmtDate(d.date)}\n${d.stat_lab}: ${fmt(d.val)}`}))
+    ]
+  })
+}
+```
+
+```{ojs}
+// Every panel has the same padding and border width, so only the recommended one's
+// gold shows and the charts stay aligned
+html`<div style="display: grid; grid-template-columns: repeat(${columns}, 1fr); gap: 1rem 16px">
+  ${panels.map((p) => {
+    const rec = p.stats.includes(recommended)
+    return html`<div style="padding: .5rem .75rem; border: 2px solid ${rec ? gold : "transparent"}; border-radius: .5rem; background: ${rec ? "rgba(181, 137, 0, .04)" : "transparent"}">
+      <p class="small" style="margin: 0; font-weight: 600">${p.title}${rec ? html` <span style="background: ${gold}; color: #212225; border-radius: 999px; padding: 0 .5em; margin-left: .25em; font-size: .85em">Recommended</span>` : ""}</p>
+      ${(p.note ?? []).map((line) => html`<p class="small text-muted" style="margin: 0">${line}</p>`)}
+      ${chart(p, (width - 16 * (columns - 1)) / columns - 28)}
+    </div>`
+  })}
+</div>`
+```
 
 ## Methodology
 
@@ -196,5 +295,7 @@ $$\text{PI 2.0} = \sum_{i=1}^{N} c_i \times \mathbf{1}[a_i = 1]$$
 ## References
 
 Damsbo-Svendsen, S. (`r lubridate::year(lubridate::today())`). High-Accuracy Scientific Impact and Citations Tracker. Personal website of Søren Damsbo-Svendsen. https://soerendamsbo.github.io/impact.html
+
+Damsbo-Svendsen, S. (forthcoming). Indices 2.0: On the Discovery of Groundbreaking Citation-Weighted Impact Metrics. *Annals of High-Accuracy Impact Measurement*.
 
 Google Scholar profiles: [Søren Damsbo-Svendsen](https://scholar.google.com/citations?user=TeuKGQ0AAAAJ&hl=en) · [Frederik K. Kjøller](https://scholar.google.com/citations?user=2jFLHrgAAAAJ&hl=en) · [Christoffer H. Dausgaard](https://scholar.google.com/citations?user=cgRByH8AAAAJ&hl=en)
