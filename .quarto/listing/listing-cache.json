@@ -1,22 +1,19 @@
 {
   "listingMap": {
+    "backstage/slides/index.qmd": [
+      "slides.yml"
+    ],
     "blog.qmd": [
       "posts"
     ],
-    "research.qmd": [
-      "site-data/publications.yml",
-      "site-data/outreach.yml"
-    ],
-    "media.qmd": [
+    "outreach.qmd": [
       "site-data/outreach.yml"
     ],
     "phd.qmd": [
       "site-data/publications.yml"
     ],
-    "backstage/slides/index.qmd": [
-      "slides.yml"
-    ],
-    "outreach.qmd": [
+    "research.qmd": [
+      "site-data/publications.yml",
       "site-data/outreach.yml"
     ]
   }
