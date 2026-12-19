@@ -391,7 +391,10 @@ $rule-color: rgba($grayn, .12);
   background: rgba($grayn, .04);
   font-size: .95rem;
 }
-.pub-finding { font-weight: 500; }   // the title's weight, at the abstract's size
+.pub-finding {
+  font-weight: 500;   // the title's weight, at the abstract's size
+  p { margin: 0; }    // no gap under the text when there is no figure; .pub-fig brings its own
+}
 
 .pub-media {
   margin: .15rem 0 0;
