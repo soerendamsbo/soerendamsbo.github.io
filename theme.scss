@@ -353,8 +353,9 @@ $rule-color: rgba($grayn, .12);
   background: rgba($grayn, .1);
   color: $grayn;
 
-  &-rr { background: rgba($primary, .15); color: darken($primary, 12%); }
-  &-under-review, &-submitted { background: rgba($link-color, .15); color: darken($link-color, 15%); }
+  // Gold while waiting, green once there is good news
+  &-under-review, &-submitted { background: rgba($primary, .15); color: darken($primary, 12%); }
+  &-rr, &-conditionally-accepted, &-accepted { background: rgba($link-color, .15); color: darken($link-color, 15%); }
 }
 
 .pub-actions {
@@ -387,7 +388,6 @@ $rule-color: rgba($grayn, .12);
 .pub-abstract {
   margin: .75rem 0 0;
   padding: .75rem 1rem;
-  border-left: 3px solid $grayn;   // same as an opened .pub-btn
   background: rgba($grayn, .04);
   font-size: .95rem;
 }
