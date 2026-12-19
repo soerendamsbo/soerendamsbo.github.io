@@ -562,12 +562,6 @@ $rule-color: rgba($grayn, .12);
 .sidebar-footer-item p { margin: 0 0 .65rem; line-height: 1.5; }
 
 // Danish abstract toggle at the bottom of phd.qmd
-.phd-abstract-da {
-  margin-top: 1.5rem;
-  summary { cursor: pointer; font-size: 1.25rem; font-weight: 600; color: $link-color; }
-  &[open] summary { margin-bottom: .75rem; }
-}
-
 // Navbar: other links dimmed so the current page's link (pure white) stands out;
 // hover keeps the default tint
 .navbar .navbar-nav .nav-link { color: rgba(#fff, .62); }

@@ -4,7 +4,7 @@ title: CV
 
 ```{=html}
 <dl class="phd-facts">
-  <dt>Position</dt><dd>Postdoctoral researcher, Department of Political Science, University of Copenhagen</dd>
+  <dt>Position</dt><dd>Postdoctoral researcher, <a href="https://www.ku.dk/ifs/en">Department of Political Science, University of Copenhagen</a></dd>
   <dt>PhD</dt><dd><a href="phd.html">Political science, University of Copenhagen, 2024</a></dd>
 </dl>
 <div class="pub-actions">
