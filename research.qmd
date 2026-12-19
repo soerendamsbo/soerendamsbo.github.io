@@ -52,10 +52,13 @@ Journal articles, working papers and book chapters on voters, elections and publ
 document.addEventListener("click", (e) => {
   const toggle = e.target.closest(".pub-toggle");
   if (toggle) {
-    const abs = document.getElementById(toggle.getAttribute("aria-controls"));
+    // Key finding and abstract are either-or: opening one closes the other
     const open = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!open));
-    abs.hidden = open;
+    toggle.closest(".pub").querySelectorAll(".pub-toggle").forEach((t) => {
+      const show = t === toggle && !open;
+      t.setAttribute("aria-expanded", String(show));
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !show;
+    });
   }
 });
 

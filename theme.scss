@@ -391,7 +391,7 @@ $rule-color: rgba($grayn, .12);
   background: rgba($grayn, .04);
   font-size: .95rem;
 }
-.pub-finding { font-size: 1rem; font-weight: 500; }
+.pub-finding { font-weight: 500; }   // the title's weight, at the abstract's size
 
 .pub-media {
   margin: .15rem 0 0;
